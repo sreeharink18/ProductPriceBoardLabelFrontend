@@ -1,0 +1,176 @@
+.sheet-stack { display: flex; flex-direction: column; gap: 24px; margin: 0 auto; }
+
+.h-sheet,
+.m-sheet {
+  position: relative;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: white;
+  color: #172033;
+  font-family: "Montserrat Variable", "Segoe UI", Tahoma, Arial, sans-serif;
+}
+
+/* ───────── Text boxes ───────── */
+.fit-box { min-width: 0; min-height: 0; display: flex; align-items: center; }
+.fit-text { width: 100%; }
+.fit-arabic-price { font-weight: 800; line-height: 1.15; white-space: nowrap; }
+.fit-price { font-weight: 900; line-height: 1; white-space: nowrap; }
+.fit-arabic { font-weight: 700; line-height: 1.2; }
+.fit-english { font-weight: 700; line-height: 1.1; }
+
+.fit-currency { display: flex; align-items: center; gap: 3mm; font-weight: 600; line-height: 1; }
+.fit-currency-line { flex: 1 1 auto; height: 0; border-top: 1px dashed #222; }
+
+/* ───────── Horizontal ───────── */
+.h-sheet {
+  /* ✏️ EDIT THESE to match the pre-printed paper */
+  --h-left: 33mm;          /* left edge of the text area */
+  --h-right: 28mm;         /* space on the right */
+  --h-logo-right: 118mm;   /* right end of the Grand Savers logo */
+  --h-logo-bottom: 78mm;   /* below the logo, the full width is free */
+  --h-top: 41mm;           /* top of the product beside the logo */
+  --h-bottom: 34mm;        /* space at the bottom */
+
+  width: 297mm;
+  height: 210mm;
+}
+
+.h-label { position: absolute; display: grid; }
+
+/* 1 product: large and centred, price beside the logo */
+.h-count-1 .h-label {
+  --center: 166mm;         /* ✏️ middle of the text, from the left */
+  top: 48mm;
+  bottom: var(--h-bottom);
+  left: calc(var(--center) - 95mm);
+  width: 190mm;
+  justify-items: center;
+  grid-template-rows: 36mm 14mm 30mm 17mm minmax(0, 1fr);
+  text-align: center;
+}
+.h-count-1 .fit-box { width: 100%; }
+.h-count-1 .fit-arabic-price { width: calc((var(--center) - var(--h-logo-right)) * 2); font-size: 36mm; }
+.h-count-1 .fit-currency { width: 130mm; font-size: 12mm; }
+.h-count-1 .fit-price { font-size: 32mm; }
+.h-count-1 .fit-arabic { font-size: 14mm; }
+.h-count-1 .fit-english { font-size: 13mm; }
+
+/* 2 to 5 products: two columns */
+.h-count-2 .h-label,
+.h-count-3 .h-label,
+.h-count-4 .h-label,
+.h-count-5 .h-label {
+  --col: calc((297mm - var(--h-left) - var(--h-right) - 8mm) / 2);
+  --row: calc((210mm - var(--h-logo-bottom) - var(--h-bottom) - 6mm) / 2);
+  left: var(--h-left);
+  width: var(--col);
+}
+
+/* 2 products: side by side below the logo, prices above names */
+.h-count-2 .h-label {
+  top: var(--h-logo-bottom);
+  bottom: var(--h-bottom);
+  grid-template-rows: 31mm 28mm 14mm minmax(0, 1fr);
+}
+.h-count-2 .h-label:nth-child(2) { left: auto; right: var(--h-right); }
+.h-count-2 .fit-currency { display: none; }
+.h-count-2 .fit-arabic-price { font-size: 30mm; }
+.h-count-2 .fit-price { font-size: 30mm; }
+.h-count-2 .fit-arabic { font-size: 10mm; }
+.h-count-2 .fit-arabic .fit-text { text-align: left; }
+.h-count-2 .fit-english { font-size: 9mm; align-items: flex-start; }
+
+/* 3, 4 and 5 products: names on the left, prices on the right */
+.h-count-3 .h-label,
+.h-count-4 .h-label,
+.h-count-5 .h-label {
+  height: var(--row);
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "arb arprice"
+    "eng price";
+  column-gap: 3mm;
+}
+.h-count-3 .fit-currency,
+.h-count-4 .fit-currency,
+.h-count-5 .fit-currency { display: none; }
+.h-sheet:not(.h-count-1):not(.h-count-2) .fit-arabic-price { grid-area: arprice; text-align: right; font-size: 14mm; }
+.h-sheet:not(.h-count-1):not(.h-count-2) .fit-price { grid-area: price; text-align: right; font-size: 13.5mm; }
+.h-sheet:not(.h-count-1):not(.h-count-2) .fit-arabic { grid-area: arb; font-size: 8mm; }
+.h-sheet:not(.h-count-1):not(.h-count-2) .fit-arabic .fit-text { text-align: left; }
+.h-sheet:not(.h-count-1):not(.h-count-2) .fit-english { grid-area: eng; font-size: 7mm; }
+
+/* 3 and 5: the first product goes at the top right, beside the logo */
+.h-count-3 .h-label:nth-child(1),
+.h-count-5 .h-label:nth-child(1) {
+  top: var(--h-top);
+  height: calc(var(--h-logo-bottom) - var(--h-top) - 3mm);
+  left: auto;
+  right: var(--h-right);
+}
+
+/* 3: the other two share the bottom */
+.h-count-3 .h-label:nth-child(2),
+.h-count-3 .h-label:nth-child(3) { top: calc(var(--h-logo-bottom) + 20mm); height: 56mm; }
+.h-count-3 .h-label:nth-child(3) { left: auto; right: var(--h-right); }
+
+/* 4 and 5: two rows of two with a line between */
+.h-count-4 .h-label:nth-child(1),
+.h-count-4 .h-label:nth-child(2),
+.h-count-5 .h-label:nth-child(2),
+.h-count-5 .h-label:nth-child(3) { top: var(--h-logo-bottom); }
+.h-count-4 .h-label:nth-child(3),
+.h-count-4 .h-label:nth-child(4),
+.h-count-5 .h-label:nth-child(4),
+.h-count-5 .h-label:nth-child(5) { bottom: var(--h-bottom); }
+.h-count-4 .h-label:nth-child(2),
+.h-count-4 .h-label:nth-child(4),
+.h-count-5 .h-label:nth-child(3),
+.h-count-5 .h-label:nth-child(5) { left: auto; right: var(--h-right); }
+
+.h-divider {
+  position: absolute;
+  left: var(--h-left);
+  right: var(--h-right);
+  top: calc((210mm + var(--h-logo-bottom) - var(--h-bottom)) / 2);
+  border-top: 1px solid #222;
+}
+
+/* ───────── Vertical multipage: 4 labels per A4 ───────── */
+.m-sheet {
+  /* ✏️ EDIT THESE to match the pre-printed paper */
+  --m-label-height: 72.5mm;
+  --m-logo-width: 85mm;    /* the Grand Savers logo takes this much from the left */
+  --m-top: 3.5mm;          /* 4 x 72.5 = 290mm; the other 7mm is shared top and bottom */
+  --m-right: 11mm;         /* space on the right */
+  --m-pad-y: 7mm;          /* space at the top and bottom of each label */
+
+  width: 210mm;
+  height: 297mm;
+  padding-top: var(--m-top);
+}
+
+.m-label {
+  box-sizing: border-box;
+  height: var(--m-label-height);
+  padding: var(--m-pad-y) var(--m-right) var(--m-pad-y) calc(var(--m-logo-width) + 3mm);
+  display: grid;
+  grid-template-rows: 18mm 6mm 15mm 8mm minmax(0, 1fr);
+  text-align: center;
+}
+.m-label .fit-arabic-price { font-size: 18mm; }
+.m-label .fit-currency { font-size: 5.5mm; }
+.m-label .fit-price { font-size: 16mm; }
+.m-label .fit-arabic { font-size: 6.5mm; }
+.m-label .fit-english { font-size: 5.5mm; }
+
+/* ───────── Screen and print ───────── */
+.paper-container:has(.sheet-stack) { justify-content: flex-start; overflow-x: auto; }
+
+@media print {
+  .sheet-stack { display: block; margin: 0; }
+  .m-sheet { break-inside: avoid; }
+  .m-sheet:not(:last-child) { break-after: page; }
+}

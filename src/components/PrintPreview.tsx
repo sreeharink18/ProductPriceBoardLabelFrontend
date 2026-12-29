@@ -2,13 +2,30 @@ import { Printer, Download, X } from "lucide-react";
 import type { Product } from "../services/productService";
 import "./PrintPreview.css";
 import { createPortal } from "react-dom";
+import { HorizontalSheet, MultiPageSheets } from "./PrintLayouts";
+
+export type Orientation = "vertical" | "horizontal";
+export type VerticalMode = "single" | "multi";
+
+// Page size for the two new layouts. The vertical single page uses PrintPreview.css as before.
+const HORIZONTAL_PRINT_CSS = `
+@page { size: A4 landscape; margin: 0; }
+@media print { html, body { width: 297mm !important; height: 210mm !important; } }`;
+
+const MULTI_PAGE_PRINT_CSS = `
+@media print { html, body { height: auto !important; overflow: visible !important; } }`;
 
 interface PrintPreviewProps {
   products: Product[];
+  orientation: Orientation;
+  verticalMode: VerticalMode;
   onClose: () => void;
 }
 
-export default function PrintPreview({products,onClose,}: PrintPreviewProps) {
+export default function PrintPreview({products,orientation,verticalMode,onClose,}: PrintPreviewProps) {
+  const isHorizontal = orientation === "horizontal";
+  const isMultiPage = !isHorizontal && verticalMode === "multi";
+
   async function handlePrint() {
     await document.fonts.ready;
     window.print();
@@ -16,10 +33,16 @@ export default function PrintPreview({products,onClose,}: PrintPreviewProps) {
 
   return createPortal(
     <div className="preview-overlay">
+      {isHorizontal && <style>{HORIZONTAL_PRINT_CSS}</style>}
+      {isMultiPage && <style>{MULTI_PAGE_PRINT_CSS}</style>}
+
       <div className="preview-toolbar no-print">
         <div>
           <h2>Print Preview</h2>
-          <p>A4 portrait · {products.length} labels</p>
+          <p>
+            A4 {isHorizontal ? "landscape" : "portrait"}
+            {isMultiPage && " · multipage"} · {products.length} labels
+          </p>
         </div>
 
         <div className="preview-actions">
@@ -50,6 +73,9 @@ export default function PrintPreview({products,onClose,}: PrintPreviewProps) {
       </div>
 
       <div className="paper-container">
+            {isHorizontal && <HorizontalSheet products={products} />}
+            {isMultiPage && <MultiPageSheets products={products} />}
+            {!isHorizontal && !isMultiPage && (
             <div className={`a4-paper labels-${products.length}`}>
                 {products.map((product, index) => (
                     <div
@@ -99,6 +125,7 @@ export default function PrintPreview({products,onClose,}: PrintPreviewProps) {
                     </div>
                 ))}
             </div>
+            )}
       </div>
     </div>,
      document.body

@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Barcode, Search, Printer, LucideChevronsRight } from "lucide-react";
 
@@ -10,6 +9,7 @@ import type { Product } from "./services/productService";
 
 import "./App.css";
 import PrintPreview from "./components/PrintPreview";
+import type { Orientation, VerticalMode } from "./components/PrintPreview";
 import {getLocations,type Location} from "./services/locationService";
 import { countries } from "./data/countries";
 
@@ -19,6 +19,8 @@ function App() {
   const [locationError, setLocationError] = useState("");
   const [location, setLocation] = useState("");
   const [count, setCount] = useState(1);
+  const [orientation, setOrientation] = useState<Orientation>("vertical");
+  const [verticalMode, setVerticalMode] = useState<VerticalMode>("single");
   const [barcodes, setBarcodes] = useState([""]);
   const [products, setProducts] = useState<Product[]>([]);
   const [productCountries, setProductCountries] = useState<string[]>([]);
@@ -233,6 +235,38 @@ const labelProducts = products.map((product, index) => {
               ))}
             </select>
           </div>
+
+          <div className="form-group">
+            <label htmlFor="orientation">Page orientation</label>
+
+            <select
+              id="orientation"
+              value={orientation}
+              onChange={(event) =>
+                setOrientation(event.target.value as Orientation)
+              }
+            >
+              <option value="vertical">Vertical</option>
+              <option value="horizontal">Horizontal</option>
+            </select>
+          </div>
+
+          {orientation === "vertical" && (
+            <div className="form-group">
+              <label htmlFor="vertical-mode">Vertical page type</label>
+
+              <select
+                id="vertical-mode"
+                value={verticalMode}
+                onChange={(event) =>
+                  setVerticalMode(event.target.value as VerticalMode)
+                }
+              >
+                <option value="single">Single page</option>
+                <option value="multi">Multipage (4 labels per A4)</option>
+              </select>
+            </div>
+          )}
         </div>
 
         <BarcodeInputs
@@ -289,6 +323,8 @@ const labelProducts = products.map((product, index) => {
       {showPrintPreview && (
         <PrintPreview
           products={labelProducts}
+          orientation={orientation}
+          verticalMode={verticalMode}
           onClose={() => setShowPrintPreview(false)}
         />
       )}
