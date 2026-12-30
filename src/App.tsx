@@ -1,18 +1,19 @@
 import { useEffect, useState } from "react";
 import { Barcode, Search, Printer, LucideChevronsRight } from "lucide-react";
-
+ 
 import BarcodeInputs from "./components/BarcodeInputs";
 import ProductTable from "./components/ProductTable";
-import { getProduct } from "./services/productService";
+import type { EditableField } from "./components/ProductTable";
+import { getProduct, isValidPrice, toArabicPrice } from "./services/productService";
 import type { Product } from "./services/productService";
-
-
+ 
+ 
 import "./App.css";
 import PrintPreview from "./components/PrintPreview";
 import type { Orientation, VerticalMode } from "./components/PrintPreview";
 import {getLocations,type Location} from "./services/locationService";
 import { countries } from "./data/countries";
-
+ 
 function App() {
   const [locations, setLocations] = useState<Location[]>([]);
   const [locationLoading, setLocationLoading] = useState(true);
@@ -27,17 +28,17 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [showPrintPreview, setShowPrintPreview] = useState(false);
-
+ 
   useEffect(() => {
     async function loadLocations() {
       try {
         setLocationLoading(true);
         setLocationError("");
-
+ 
         const data = await getLocations();
-
+ 
         setLocations(data);
-
+ 
         if (data.length > 0) {
           setLocation(data[0].locCode);
         }
@@ -51,26 +52,26 @@ function App() {
         setLocationLoading(false);
       }
     }
-
+ 
     loadLocations();
   }, []);
-
-
+ 
+ 
   function handleCountChange(value: number) {
     setCount(value);
-
+ 
     setBarcodes((current) =>
       Array.from(
         { length: value },
         (_, index) => current[index] ?? ""
       )
     );
-
+ 
     setProducts([]);
     setProductCountries([]);
     setError("");
   }
-
+ 
   function handleBarcodeChange(index: number,value: string) {
     setBarcodes((current) =>
       current.map((barcode, i) => 
@@ -78,28 +79,28 @@ function App() {
       )
     );
   }
-
+ 
   async function handleViewProducts() {
     const enteredBarcodes = barcodes.map((barcode) =>
       barcode.trim()
     );
-
+ 
     if (enteredBarcodes.some((barcode) => !barcode)) {
       setError("Please enter all barcode values.");
       return;
     }
-
+ 
     setLoading(true);
     setError("");
     setProducts([]);
-
+ 
     try {
       const results = await Promise.all(
         enteredBarcodes.map((barcode) =>
           getProduct(barcode, location)
         )
       );
-
+ 
       setProducts(results);
       setProductCountries(results.map(() => "")); 
     } catch (err) {
@@ -117,18 +118,37 @@ function App() {
     current.map((c, i) => (i === index ? code : c))
   );
 }
-
+ 
+// Edits change only this sheet. "View Products" loads the original values again.
+function handleProductEdit(index: number, field: EditableField, value: string) {
+  setProducts((current) =>
+    current.map((product, i) => {
+      if (i !== index) return product;
+ 
+      const edited = { ...product, [field]: value };
+      if (field === "sellingPrice") {
+        edited.arabicPrice = toArabicPrice(value, product.arabicPrice);
+      }
+      return edited;
+    })
+  );
+}
+ 
+const hasInvalidPrice = products.some(
+  (product) => !isValidPrice(product.sellingPrice)
+);
+ 
 // Products with the chosen country added to both names
 const labelProducts = products.map((product, index) => {
   const country = countries.find((c) => c.code === productCountries[index]);
-
+ 
     return {
     ...product,
     countryEnglish: country?.english ?? "",
     countryArabic: country?.arabic ?? "",
   };
 });
-
+ 
   return (
     <main className="app-container">
       <header className="app-header">
@@ -136,7 +156,7 @@ const labelProducts = products.map((product, index) => {
           <div className="brand-icon">
             <Barcode size={27} />
           </div>
-
+ 
           <div>
             <h1>Barcode Studio</h1>
             <p>Product labels & printing</p>
@@ -150,10 +170,10 @@ const labelProducts = products.map((product, index) => {
           >
             <span>Old Design </span><LucideChevronsRight fontSize={10}/>
           </a>
-
+ 
         {/* <span className="status-badge">Product Labels</span> */}
       </header>
-
+ 
       <section className="welcome-section">
         <p className="eyebrow">LABEL MANAGEMENT</p>
         <h2>Create product labels</h2>
@@ -162,21 +182,21 @@ const labelProducts = products.map((product, index) => {
           prepare your labels for A4 printing.
         </p>
       </section>
-
+ 
       <section className="panel">
         <div className="panel-heading">
           <div>
             <h3>Label configuration</h3>
             <p>Choose your location and barcode quantity.</p>
           </div>
-
+ 
           <Barcode size={23} />
         </div>
-
+ 
         <div className="settings-grid">
           {/* <div className="form-group">
             <label htmlFor="country">Country</label>
-
+ 
             <select
               id="country"
               value={selectedCountry}
@@ -191,7 +211,7 @@ const labelProducts = products.map((product, index) => {
           </div> */}
           <div className="form-group">
             <label htmlFor="location">Store location</label>
-
+ 
             <select
               id="location"
               value={location}
@@ -203,24 +223,24 @@ const labelProducts = products.map((product, index) => {
                   ? "Loading locations..."
                   : "Select a location"}
               </option>
-
+ 
               {locations.map((item) => (
                 <option key={item.locCode} value={item.locCode}>
                   {item.locName}
                 </option>
               ))}
             </select>
-
+ 
             {locationError && (
               <p className="error-message" role="alert">
                 {locationError}
               </p>
             )}
           </div>
-
+ 
           <div className="form-group">
             <label htmlFor="count">Number of barcodes</label>
-
+ 
             <select
               id="count"
               value={count}
@@ -235,10 +255,10 @@ const labelProducts = products.map((product, index) => {
               ))}
             </select>
           </div>
-
+ 
           <div className="form-group">
             <label htmlFor="orientation">Page orientation</label>
-
+ 
             <select
               id="orientation"
               value={orientation}
@@ -250,11 +270,11 @@ const labelProducts = products.map((product, index) => {
               <option value="horizontal">Horizontal</option>
             </select>
           </div>
-
+ 
           {orientation === "vertical" && (
             <div className="form-group">
               <label htmlFor="vertical-mode">Vertical page type</label>
-
+ 
               <select
                 id="vertical-mode"
                 value={verticalMode}
@@ -268,19 +288,19 @@ const labelProducts = products.map((product, index) => {
             </div>
           )}
         </div>
-
+ 
         <BarcodeInputs
           count={count}
           barcodes={barcodes}
           onBarcodeChange={handleBarcodeChange}
         />
-
+ 
         {error && (
           <div className="error-message" role="alert">
             {error}
           </div>
         )}
-
+ 
         <div className="action-row">
           <button
             className="primary-button"
@@ -292,7 +312,7 @@ const labelProducts = products.map((product, index) => {
           </button>
         </div>
       </section>
-
+ 
       {products.length > 0 && (
         <section className="panel results-panel">
           <div className="panel-heading">
@@ -302,22 +322,30 @@ const labelProducts = products.map((product, index) => {
                 {products.length} product(s) loaded successfully.
               </p>
             </div>
-
+ 
             <button
               className="secondary-button"
               onClick={() => setShowPrintPreview(true)}
+              disabled={hasInvalidPrice}
             >
               <Printer size={17} />
               Print Labels
             </button>
           </div>
-
+ 
           <ProductTable
             products={labelProducts}
             countries={countries}
             selectedCountries={productCountries}
             onCountryChange={handleProductCountryChange}
+            onProductEdit={handleProductEdit}
           />
+ 
+          {hasInvalidPrice && (
+            <div className="error-message" role="alert">
+              Please enter a price for every product before printing.
+            </div>
+          )}
         </section>
       )}
       {showPrintPreview && (
@@ -331,5 +359,5 @@ const labelProducts = products.map((product, index) => {
     </main>
   );
 }
-
+ 
 export default App;
